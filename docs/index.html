@@ -3,68 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#182922">
+  <meta name="theme-color" content="#fefbf9">
   <title>Woggy — Quick Play</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./play.mjs"></script>
 </head>
 <body>
   <main>
-    <header class="masthead">
-      <h1>Woggy<span>.</span></h1>
-      <p>English · Standard Quick Play</p>
-    </header>
     <section id="setup" class="panel">
-      <h2>Find words on a 4 × 4 board</h2>
-      <p>Connect neighboring tiles in any direction to make words of at least three letters. Use each tile once per word. Longer words score more.</p>
-      <p>Type your guesses during the round. At the end, see which words counted and what you missed.</p>
-      <button id="start" type="button">Start round</button>
+      <h1><img src="./art/badges/splash.png" alt="Woggy" width="300" height="80"></h1>
+      <p>English · Standard Mode</p>
+      <button id="start" type="button">Quick Play</button>
       <p id="loading" role="status"></p>
     </section>
     <section id="game" class="game" hidden aria-label="Quick Play round">
       <div class="panel play-area">
         <div class="round-header">
-          <h2 id="classification"></h2>
+          <div class="badge-counter" id="heavyweight"></div>
           <div id="timer" role="timer" aria-label="Time remaining"></div>
+          <div class="badge-counter" id="wordhogger"></div>
         </div>
+        <p class="mode">Standard Mode</p>
         <div class="board-wrapper">
           <div id="board" aria-label="Letter board"></div>
           <div id="paused" hidden>Round paused</div>
         </div>
         <form id="guess">
           <label class="sr-only" for="word">Type a word</label>
-          <input id="word" placeholder="Type a word" maxlength="32" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+          <input id="word" maxlength="32" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
           <button id="submit">Enter</button>
         </form>
+        <p id="feedback" class="sr-only" role="status"></p>
+        <ol id="entered" aria-label="Guesses"></ol>
         <div class="actions">
-          <button id="rotate" type="button" class="secondary">Rotate</button>
-          <button id="pause" type="button" class="secondary">Pause</button>
-          <button id="finish" type="button" class="secondary">End round</button>
+          <button id="new" type="button">New Board</button>
+          <button id="finish" type="button">End Early</button>
+          <button id="rotate" type="button" title="Space">Rotate</button>
+          <button id="pause" type="button" title="Esc">Pause</button>
         </div>
-        <p class="keys">Space to rotate · Esc to pause</p>
       </div>
-      <aside class="panel entries">
-        <h2>Guesses <span id="entry-count">0</span></h2>
-        <p id="feedback" role="status"></p>
-        <ol id="entered"></ol>
-      </aside>
     </section>
     <section id="results" class="panel" hidden aria-labelledby="result-title">
-      <div class="round-header">
-        <h2 id="result-title" tabindex="-1">Round results</h2>
-        <button id="again" type="button">Play again</button>
-      </div>
-      <div class="totals">
-        <p><strong id="score"></strong><span>Final score</span></p>
-        <p><strong id="found"></strong><span>Words found</span></p>
-        <p><strong id="rank"></strong><span>Rank</span></p>
+      <h2 id="result-title" tabindex="-1">Game Over</h2>
+      <p id="rank" aria-label="Rank"></p>
+      <p class="score">Round Score: <strong id="score"></strong></p>
+      <div id="badges" aria-label="Badges earned"></div>
+      <h3 id="classification"></h3>
+      <p id="found"></p>
+      <div id="word-list" aria-label="Board words"></div>
+      <div class="actions">
+        <button id="again" type="button">Play Again</button>
+        <button id="menu" type="button">Main Menu</button>
       </div>
       <p id="summary"></p>
-      <p id="badges"></p>
-      <div class="word-columns">
-        <section><h3>Your words</h3><div id="valid"></div></section>
-        <section><h3>Missed words</h3><div id="missed"></div></section>
-      </div>
     </section>
   </main>
 </body>

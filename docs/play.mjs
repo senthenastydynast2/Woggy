@@ -1,8 +1,15 @@
 import { analyzeBoard, finishRound, randomBoard, readDictionary, rotate } from "./engine.mjs";
 
 const $ = id => document.getElementById(id);
+const tileArt = name => `./art/tiles/${name}.png`;
+const badgeArt = name => `./art/badges/${name}.png`;
+const badgeNames = {
+  Homerun: "homerun", "Eagle Eye": "eagleeye", "Word Hogger": "wordhogger",
+  Pottymouth: "pottymouth", Heavyweight: "heavyweight", "Word Monster": "superword",
+  "Explorador Mundial": "exploradormundial", Majadero: "majadero"
+};
 const boardTiles = Array.from({ length: 16 }, () => {
-  const tile = document.createElement("span");
+  const tile = document.createElement("img");
   tile.className = "tile";
   return tile;
 });
@@ -34,6 +41,7 @@ async function start() {
     }
     const board = randomBoard(rules);
     const analysis = analyzeBoard(board, dictionary, rules);
+    clearInterval(ticker);
     round = {
       ...analysis, board, entries: new Set(),
       deadline: performance.now() + analysis.seconds * 1000,
@@ -42,8 +50,11 @@ async function start() {
     $("setup").hidden = true;
     $("results").hidden = true;
     $("game").hidden = false;
-    $("classification").textContent = round.name;
-    $("board").style.setProperty("--tier-color", rules.colors[round.tier]);
+    const tier = round.tier;
+    const tint = [1, 2, 3].includes(tier) ? 10 :
+      [4, 5, 6, 32].includes(tier) ? 15 : [7, 8, 9, 31].includes(tier) ? 20 :
+      [29, 30].includes(tier) ? 25 : 40;
+    $("game").style.setProperty("--round-color", `color-mix(in srgb, ${rules.colors[tier]}, white ${tint}%)`);
     $("word").value = "";
     $("feedback").textContent = "";
     drawBoard();
@@ -63,13 +74,25 @@ async function start() {
 
 function drawBoard() {
   boardTiles.forEach((tile, index) => {
-    tile.textContent = round.paused === null ? round.board[index] : "";
+    const letter = round.paused === null ? round.board[index] : "";
+    tile.src = tileArt(letter || "blank");
+    tile.alt = letter;
   });
 }
 
 function drawEntries() {
-  $("entry-count").textContent = round.entries.size;
-  $("entered").replaceChildren(...[...round.entries].reverse().map(word => {
+  const entries = [...round.entries];
+  const counters = [
+    ["heavyweight", "Heavyweight", 5 - entries.filter(word => word.length >= 7).length],
+    ["wordhogger", "Word Hogger", rules.hogger[round.tier] - entries.length]
+  ];
+  for (const [id, label, remaining] of counters) {
+    const icon = document.createElement("img");
+    icon.src = badgeArt(`${id}_${remaining > 0 ? "off" : "on"}`);
+    icon.alt = label;
+    $(id).replaceChildren(icon, remaining > 0 ? String(remaining) : "");
+  }
+  $("entered").replaceChildren(...entries.reverse().map(word => {
     const entry = document.createElement("li");
     entry.textContent = word;
     return entry;
@@ -88,7 +111,7 @@ function updateControls() {
 function tick() {
   if (!round || round.paused !== null) return;
   const seconds = Math.max(0, Math.ceil((round.deadline - performance.now()) / 1000));
-  $("timer").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  $("timer").textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   if (seconds === 0) end();
 }
 
@@ -115,15 +138,13 @@ function rotateBoard() {
   $("word").focus();
 }
 
-function displayWordList(container, words) {
+function displayWordList(container, words, found) {
   const content = document.createDocumentFragment();
   for (const [word, points] of words) {
     const detail = document.createElement("details");
     const title = document.createElement("summary");
-    const value = document.createElement("span");
-    value.textContent = points;
-    value.className = "word-points";
-    title.append(word, value);
+    title.textContent = `${word}: ${points}`;
+    if (found.has(word)) title.className = "found-word";
     const definition = document.createElement("p");
     definition.textContent = dictionary.words.get(word) || "Definition unavailable";
     detail.append(title, definition);
@@ -138,12 +159,19 @@ function end() {
   const result = finishRound(round, round.entries, dictionary, rules);
   const words = [...round.scores].sort(([a, ap], [b, bp]) => bp - ap || a.localeCompare(b));
   $("score").textContent = result.total.toLocaleString();
-  $("found").textContent = `${result.found.size} / ${words.length}`;
+  $("found").textContent = `${result.found.size} of ${words.length} words found`;
   $("rank").textContent = result.rank;
-  $("summary").textContent = `${round.name} ${result.verdict}`;
-  $("badges").textContent = result.badges.join(" · ");
-  displayWordList($("valid"), words.filter(([word]) => result.found.has(word)));
-  displayWordList($("missed"), words.filter(([word]) => !result.found.has(word)));
+  $("rank").style.color = rules.ranks.find(([, [rank]]) => rank === result.rank)?.[1][1] || "";
+  $("summary").textContent = result.verdict;
+  $("classification").textContent = round.name;
+  $("badges").replaceChildren(...result.badges.map(name => {
+    const icon = document.createElement("img");
+    icon.src = badgeArt(badgeNames[name]);
+    icon.alt = name;
+    icon.title = name;
+    return icon;
+  }));
+  displayWordList($("word-list"), words, result.found);
   round = null;
   $("game").hidden = true;
   $("results").hidden = false;
@@ -154,7 +182,17 @@ $("start").addEventListener("click", start);
 $("again").addEventListener("click", start);
 $("rotate").addEventListener("click", rotateBoard);
 $("pause").addEventListener("click", pause);
-$("finish").addEventListener("click", end);
+$("finish").addEventListener("click", () => {
+  if (window.confirm("Finish early?")) end();
+});
+$("new").addEventListener("click", () => {
+  if (window.confirm("Start a new game? This will lose current progress.")) start();
+});
+$("menu").addEventListener("click", () => {
+  $("results").hidden = true;
+  $("setup").hidden = false;
+  $("start").focus();
+});
 $("guess").addEventListener("submit", event => {
   event.preventDefault();
   if (!round || round.paused !== null) return;
