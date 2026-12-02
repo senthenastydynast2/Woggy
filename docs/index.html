@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#182922">
+  <title>Woggy — Quick Play</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./play.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="masthead">
+      <h1>Woggy<span>.</span></h1>
+      <p>English · Standard Quick Play</p>
+    </header>
+    <section id="setup" class="panel">
+      <h2>Find words on a 4 × 4 board</h2>
+      <p>Connect neighboring tiles in any direction to make words of at least three letters. Use each tile once per word. Longer words score more.</p>
+      <p>Type your guesses during the round. At the end, see which words counted and what you missed.</p>
+      <button id="start" type="button">Start round</button>
+      <p id="loading" role="status"></p>
+    </section>
+    <section id="game" class="game" hidden aria-label="Quick Play round">
+      <div class="panel play-area">
+        <div class="round-header">
+          <h2 id="classification"></h2>
+          <div id="timer" role="timer" aria-label="Time remaining"></div>
+        </div>
+        <div class="board-wrapper">
+          <div id="board" aria-label="Letter board"></div>
+          <div id="paused" hidden>Round paused</div>
+        </div>
+        <form id="guess">
+          <label class="sr-only" for="word">Type a word</label>
+          <input id="word" placeholder="Type a word" maxlength="32" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+          <button id="submit">Enter</button>
+        </form>
+        <div class="actions">
+          <button id="rotate" type="button" class="secondary">Rotate</button>
+          <button id="pause" type="button" class="secondary">Pause</button>
+          <button id="finish" type="button" class="secondary">End round</button>
+        </div>
+        <p class="keys">Space to rotate · Esc to pause</p>
+      </div>
+      <aside class="panel entries">
+        <h2>Guesses <span id="entry-count">0</span></h2>
+        <p id="feedback" role="status"></p>
+        <ol id="entered"></ol>
+      </aside>
+    </section>
+    <section id="results" class="panel" hidden aria-labelledby="result-title">
+      <div class="round-header">
+        <h2 id="result-title" tabindex="-1">Round results</h2>
+        <button id="again" type="button">Play again</button>
+      </div>
+      <div class="totals">
+        <p><strong id="score"></strong><span>Final score</span></p>
+        <p><strong id="found"></strong><span>Words found</span></p>
+        <p><strong id="rank"></strong><span>Rank</span></p>
+      </div>
+      <p id="summary"></p>
+      <p id="badges"></p>
+      <div class="word-columns">
+        <section><h3>Your words</h3><div id="valid"></div></section>
+        <section><h3>Missed words</h3><div id="missed"></div></section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
